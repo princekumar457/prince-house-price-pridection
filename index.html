@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Price & Luxury Prediction Dashboard</title>
+    <meta name="description" content="An interactive Machine Learning dashboard implementing both Linear Regression (price prediction) and Logistic Regression (luxury classification) on a 21,613-row Kaggle dataset.">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Ambient Background Elements -->
+    <div class="background-elements">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+    
+    <div class="container">
+        <!-- Hero Header -->
+        <header>
+            <div class="header-title">
+                <span class="material-icons-round hero-icon">gite</span>
+                <h1>Regression & <span>Classification</span></h1>
+            </div>
+            <p>An advanced Machine Learning system utilizing **Linear Regression** to predict exact house values and **Logistic Regression** to classify properties into Standard or Luxury tiers.</p>
+            <p style="font-size: 0.95rem; color: var(--accent-teal); font-weight: 600; margin: 0.5rem auto 1.5rem; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 0 10px rgba(20, 184, 166, 0.2);">Project Created by Prince Kumar</p>
+            
+            <div class="tech-tags">
+                <span class="tech-tag"><span class="material-icons-round">settings</span>Scikit-learn</span>
+                <span class="tech-tag"><span class="material-icons-round">analytics</span>Pandas</span>
+                <span class="tech-tag"><span class="material-icons-round">grid_on</span>NumPy</span>
+                <span class="tech-tag"><span class="material-icons-round">bar_chart</span>Matplotlib</span>
+                <span class="tech-tag"><span class="material-icons-round">bubble_chart</span>Seaborn</span>
+                <span class="tech-tag"><span class="material-icons-round">terminal</span>Python</span>
+                <span class="tech-tag"><span class="material-icons-round">description</span>Jupyter</span>
+            </div>
+        </header>
+
+        <!-- Main Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="simulator">
+                <span class="material-icons-round">tune</span>
+                <span>Simulator</span>
+            </button>
+            <button class="tab-btn" data-tab="model">
+                <span class="material-icons-round">legend_toggle</span>
+                <span>Model Analytics</span>
+            </button>
+            <button class="tab-btn" data-tab="notebook">
+                <span class="material-icons-round">menu_book</span>
+                <span>Jupyter Notebook</span>
+            </button>
+            <button class="tab-btn" data-tab="tech">
+                <span class="material-icons-round">auto_awesome</span>
+                <span>Technologies</span>
+            </button>
+        </nav>
+
+        <!-- Tab 1: Interactive Simulator -->
+        <section id="simulator-tab" class="tab-content active">
+            <div class="grid-container">
+                <!-- Simulator Inputs -->
+                <div class="card">
+                    <h2>
+                        <span class="icon-wrapper"><span class="material-icons-round">sliders</span></span>
+                        Feature Configurator
+                    </h2>
+                    
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <div class="control-header">
+                                <span class="control-label">Living Area</span>
+                                <span class="control-value" id="val-area">2,000 sq ft</span>
+                            </div>
+                            <input type="range" id="area" min="500" max="5000" step="50" value="2000">
+                        </div>
+
+                        <div class="control-item">
+                            <div class="control-header">
+                                <span class="control-label">Bedrooms</span>
+                                <span class="control-value" id="val-bedrooms">3</span>
+                            </div>
+                            <input type="range" id="bedrooms" min="1" max="5" step="1" value="3">
+                        </div>
+
+                        <div class="control-item">
+                            <div class="control-header">
+                                <span class="control-label">Bathrooms</span>
+                                <span class="control-value" id="val-bathrooms">2</span>
+                            </div>
+                            <input type="range" id="bathrooms" min="1" max="5" step="1" value="2">
+                        </div>
+
+                        <div class="control-item">
+                            <div class="control-header">
+                                <span class="control-label">Floors / Stories</span>
+                                <span class="control-value" id="val-stories">2</span>
+                            </div>
+                            <input type="range" id="stories" min="1" max="3" step="1" value="2">
+                        </div>
+
+                        <div class="control-item">
+                            <div class="control-header">
+                                <span class="control-label">Year Built</span>
+                                <span class="control-value" id="val-year">2010</span>
+                            </div>
+                            <input type="range" id="year" min="1950" max="2026" step="1" value="2010">
+                        </div>
+
+                        <div class="control-item">
+                            <div class="control-header">
+                                <span class="control-label">Waterfront View</span>
+                                <span class="control-value" id="val-waterfront">No</span>
+                            </div>
+                            <select id="waterfront">
+                                <option value="0" selected>No Waterfront View</option>
+                                <option value="1">Waterfront View (Yes)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulator Outputs & Visualizer -->
+                <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <h2>
+                            <span class="icon-wrapper"><span class="material-icons-round">monetization_on</span></span>
+                            Dual Model Estimations
+                        </h2>
+                        
+                        <div class="price-card">
+                            <div class="price-title">Linear Regression: Valuation</div>
+                            <div class="price-value" id="price-display">$0</div>
+                            
+                            <div style="margin-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 0.75rem;">
+                                <div class="price-title" style="font-size: 0.8rem; margin-bottom: 2px;">Logistic Regression: Tier</div>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                                    <div id="luxury-badge" class="status-badge standard">Standard Class</div>
+                                    <div id="prob-display" style="font-size: 0.85rem; color: var(--text-secondary);">Probability of Luxury: 0.0%</div>
+                                </div>
+                            </div>
+
+                            <div class="price-breakdown">
+                                <div class="breakdown-item">
+                                    Base Intercept
+                                    <strong id="breakdown-base">$0</strong>
+                                </div>
+                                <div class="breakdown-item">
+                                    Features Added
+                                    <strong id="breakdown-features">$0</strong>
+                                </div>
+                                <div class="breakdown-item">
+                                    Waterfront Premium
+                                    <strong id="breakdown-waterfront">+$0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic House Visualizer -->
+                    <div class="visualizer-container">
+                        <div class="sky-bg"></div>
+                        <div class="visualizer-house" id="visualizer-house">
+                            <div class="house-roof" id="house-roof">
+                                <div class="house-chimney" id="house-chimney">
+                                    <div class="chimney-smoke"></div>
+                                </div>
+                            </div>
+                            <div class="house-building" id="house-building">
+                                <!-- Populated dynamically by JS -->
+                            </div>
+                        </div>
+                        <div class="visualizer-ground"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 2: Model Analytics -->
+        <section id="model-tab" class="tab-content">
+            <!-- Model Performance Metrics -->
+            <div style="margin-bottom: 2rem;">
+                <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--accent-teal); margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+                    <span class="material-icons-round">show_chart</span> Linear Regression Metrics (Regression)
+                </h3>
+                <div class="metrics-row" style="margin-bottom: 1.5rem;">
+                    <div class="metric-box">
+                        <div class="metric-label">R-Squared (R2)</div>
+                        <div class="metric-value">0.586</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">58.6% variation explained</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Mean Absolute Error (MAE)</div>
+                        <div class="metric-value">$161,083</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Avg. prediction deviation</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Dataset Sourced Rows</div>
+                        <div class="metric-value" style="color: var(--accent-purple);">21,613</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Kaggle King County Dataset</div>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 1.25rem; font-weight: 600; color: #fbbf24; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; margin-top: 2rem;">
+                    <span class="material-icons-round">rule</span> Logistic Regression Metrics (Luxury Tier >= $650k)
+                </h3>
+                <div class="metrics-row">
+                    <div class="metric-box" style="border-color: rgba(245, 158, 11, 0.15);">
+                        <div class="metric-label">Accuracy Score</div>
+                        <div class="metric-value" style="color: #fbbf24;">84.62%</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Correct classifications</div>
+                    </div>
+                    <div class="metric-box" style="border-color: rgba(245, 158, 11, 0.15);">
+                        <div class="metric-label">Precision / Recall</div>
+                        <div class="metric-value" style="color: #fbbf24;">77.6% / 56.5%</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Precision: TP/(TP+FP), Recall: TP/(TP+FN)</div>
+                    </div>
+                    <div class="metric-box" style="border-color: rgba(245, 158, 11, 0.15);">
+                        <div class="metric-label">ROC AUC Score</div>
+                        <div class="metric-value" style="color: #fbbf24;">0.892</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">89.2% discrimination ability</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Layout -->
+            <div class="charts-grid">
+                <!-- Scatter Plot -->
+                <div class="card chart-card">
+                    <h2>
+                        <span class="icon-wrapper"><span class="material-icons-round">show_chart</span></span>
+                        LinReg Fit: Predicted vs Actual
+                    </h2>
+                    <div class="chart-wrapper">
+                        <svg id="scatter-plot" width="100%" height="240"></svg>
+                    </div>
+                </div>
+
+                <!-- Confusion Matrix -->
+                <div class="card chart-card">
+                    <h2>
+                        <span class="icon-wrapper"><span class="material-icons-round">grid_view</span></span>
+                        LogReg: Confusion Matrix
+                    </h2>
+                    <div class="matrix-wrapper" id="confusion-matrix-wrapper">
+                        <!-- Loaded Dynamically in JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <!-- Correlation Heatmap -->
+                <div class="card chart-card" style="height: 380px;">
+                    <h2>
+                        <span class="icon-wrapper"><span class="material-icons-round">apps</span></span>
+                        Correlation Heatmap
+                    </h2>
+                    <div class="heatmap-container" id="heatmap-grid">
+                        <!-- Loaded Dynamically in JS -->
+                    </div>
+                </div>
+
+                <!-- Coefficients list -->
+                <div class="card chart-card" style="height: 380px; overflow-y: auto;">
+                    <h2>
+                        <span class="icon-wrapper"><span class="material-icons-round">list</span></span>
+                        Regression Influences
+                    </h2>
+                    <div id="features-list" style="padding: 10px 0;">
+                        <!-- Loaded Dynamically in JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Hover Tooltip -->
+            <div class="tooltip" id="chart-tooltip"></div>
+        </section>
+
+        <!-- Tab 3: Jupyter Notebook Walkthrough -->
+        <section id="notebook-tab" class="tab-content">
+            <div class="notebook-container">
+                <!-- Frame Header -->
+                <div class="notebook-header">
+                    <div class="notebook-dots">
+                        <div class="notebook-dot dot-1"></div>
+                        <div class="notebook-dot dot-2"></div>
+                        <div class="notebook-dot dot-3"></div>
+                    </div>
+                    <div class="notebook-title">
+                        <span class="material-icons-round" style="font-size: 1rem;">code</span>
+                        king_county_house_prediction.ipynb
+                    </div>
+                    <div style="width: 50px;"></div>
+                </div>
+
+                <!-- Step Tabs -->
+                <div class="notebook-header" style="background: rgba(0,0,0,0.1); padding: 8px 16px;">
+                    <div class="notebook-tabs">
+                        <button class="notebook-tab active" data-cell="cell-explore">1. Data Ingestion</button>
+                        <button class="notebook-tab" data-cell="cell-preprocess">2. Preprocessing & Targets</button>
+                        <button class="notebook-tab" data-cell="cell-train">3. Dual Training (Lin & Log)</button>
+                        <button class="notebook-tab" data-cell="cell-eval">4. Multi-Model Evaluation</button>
+                    </div>
+                </div>
+
+                <div class="notebook-body">
+                    <!-- Cell 1: Exploration -->
+                    <div class="notebook-cell" id="cell-explore">
+                        <div class="cell-input-prefix">In [1]:</div>
+                        <pre class="code-block"><code><span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+<span class="comment"># Load dataset sourced from Kaggle</span>
+df = pd.read_csv(<span class="string">"kc_house_data.csv"</span>)
+<span class="keyword">print</span>(f<span class="string">"Dataset Dimensions: {df.shape}"</span>)
+df[[<span class="string">"price"</span>, <span class="string">"sqft_living"</span>, <span class="string">"bedrooms"</span>, <span class="string">"bathrooms"</span>, <span class="string">"yr_built"</span>, <span class="string">"waterfront"</span>]].head()</code></pre>
+                        
+                        <div class="cell-output">
+                            <div class="output-label">
+                                <span class="material-icons-round" style="font-size: 0.95rem;">terminal</span>
+                                Output
+                            </div>
+                            <pre class="output-block">Dataset Dimensions: (21613, 21)
+      price  sqft_living  bedrooms  bathrooms  yr_built  waterfront
+0  221900.0         1340         3       1.00      1955           0
+1  538000.0         2570         3       2.25      1951           0
+2  180000.0          770         2       1.00      1933           0
+3  604000.0         1960         4       3.00      1965           0
+4  510000.0         1680         3       2.00      1987           0</pre>
+                        </div>
+                    </div>
+
+                    <!-- Cell 2: Preprocessing -->
+                    <div class="notebook-cell hidden" id="cell-preprocess">
+                        <div class="cell-input-prefix">In [2]:</div>
+                        <pre class="code-block"><code><span class="comment"># Define features for both models</span>
+features = [<span class="string">'sqft_living'</span>, <span class="string">'bedrooms'</span>, <span class="string">'bathrooms'</span>, <span class="string">'floors'</span>, <span class="string">'yr_built'</span>, <span class="string">'waterfront'</span>]
+X = df[features]
+
+<span class="comment"># Continuous target for Linear Regression (Price prediction)</span>
+y_price = df[<span class="string">'price'</span>]
+
+<span class="comment"># Binary target for Logistic Regression (Luxury classification: Price >= $650,000)</span>
+y_luxury = (df[<span class="string">'price'</span>] >= <span class="number">650000</span>).astype(int)
+
+<span class="keyword">print</span>(f<span class="string">"Number of luxury properties in dataset: {y_luxury.sum()} out of {len(df)}"</span>)</code></pre>
+                        
+                        <div class="cell-output">
+                            <div class="output-label">
+                                <span class="material-icons-round" style="font-size: 0.95rem;">terminal</span>
+                                Output
+                            </div>
+                            <pre class="output-block">Number of luxury properties in dataset: 5396 out of 21613</pre>
+                        </div>
+                    </div>
+
+                    <!-- Cell 3: Training -->
+                    <div class="notebook-cell hidden" id="cell-train">
+                        <div class="cell-input-prefix">In [3]:</div>
+                        <pre class="code-block"><code><span class="keyword">from</span> sklearn.model_selection <span class="keyword">import</span> train_test_split
+<span class="keyword">from</span> sklearn.linear_model <span class="keyword">import</span> LinearRegression, LogisticRegression
+
+<span class="comment"># Split data into train-test sets</span>
+X_train, X_test, y_train_price, y_test_price = train_test_split(X, y_price, test_size=<span class="number">0.2</span>, random_state=<span class="number">42</span>)
+_, _, y_train_lux, y_test_lux = train_test_split(X, y_luxury, test_size=<span class="number">0.2</span>, random_state=<span class="number">42</span>)
+
+<span class="comment"># Train Model 1: Linear Regression</span>
+lin_reg = LinearRegression()
+lin_reg.fit(X_train, y_train_price)
+
+<span class="comment"># Train Model 2: Logistic Regression</span>
+log_reg = LogisticRegression(max_iter=<span class="number">2000</span>)
+log_reg.fit(X_train, y_train_lux)
+
+<span class="keyword">print</span>(f<span class="string">"LinReg Intercept: {lin_reg.intercept_:.2f}"</span>)
+<span class="keyword">print</span>(f<span class="string">"LogReg Intercept: {log_reg.intercept_[0]:.2f}"</span>)</code></pre>
+                        
+                        <div class="cell-output">
+                            <div class="output-label">
+                                <span class="material-icons-round" style="font-size: 0.95rem;">terminal</span>
+                                Output
+                            </div>
+                            <pre class="output-block">LinReg Intercept: 6339032.08
+LogReg Intercept: 49.74</pre>
+                        </div>
+                    </div>
+
+                    <!-- Cell 4: Evaluation -->
+                    <div class="notebook-cell hidden" id="cell-eval">
+                        <div class="cell-input-prefix">In [4]:</div>
+                        <pre class="code-block"><code><span class="keyword">from</span> sklearn.metrics <span class="keyword">import</span> r2_score, accuracy_score, confusion_matrix
+
+<span class="comment"># Evaluate Linear Regression predictions</span>
+y_pred_price = lin_reg.predict(X_test)
+lin_r2 = r2_score(y_test_price, y_pred_price)
+
+<span class="comment"># Evaluate Logistic Regression predictions</span>
+y_pred_lux = log_reg.predict(X_test)
+log_acc = accuracy_score(y_test_lux, y_pred_lux)
+matrix = confusion_matrix(y_test_lux, y_pred_lux)
+
+<span class="keyword">print</span>(f<span class="string">"Linear Regression R2 score: {lin_r2:.4f}"</span>)
+<span class="keyword">print</span>(f<span class="string">"Logistic Regression Accuracy: {log_acc:.4f}"</span>)
+<span class="keyword">print</span>(<span class="string">"Confusion Matrix:\n"</span>, matrix)</code></pre>
+                        
+                        <div class="cell-output">
+                            <div class="output-label">
+                                <span class="material-icons-round" style="font-size: 0.95rem;">terminal</span>
+                                Output
+                            </div>
+                            <pre class="output-block">Linear Regression R2 score: 0.5861
+Logistic Regression Accuracy: 0.8462
+Confusion Matrix:
+ [[3029  181]
+  [ 484  629]]</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 4: Technology Stack -->
+        <section id="tech-tab" class="tab-content">
+            <div class="tech-grid">
+                <!-- Python -->
+                <div class="card tech-card">
+                    <div class="tech-logo-wrapper">
+                        <span class="material-icons-round">terminal</span>
+                    </div>
+                    <h3>Python</h3>
+                    <p>The primary programming language utilized for data engineering, model development, and scripting the machine learning pipeline.</p>
+                </div>
+
+                <!-- Pandas -->
+                <div class="card tech-card">
+                    <div class="tech-logo-wrapper">
+                        <span class="material-icons-round">analytics</span>
+                    </div>
+                    <h3>Pandas</h3>
+                    <p>Crucial for reading data formats, structuring house records into dataframes, handling null values, and general preprocessing tasks.</p>
+                </div>
+
+                <!-- NumPy -->
+                <div class="card tech-card">
+                    <div class="tech-logo-wrapper">
+                        <span class="material-icons-round">grid_on</span>
+                    </div>
+                    <h3>NumPy</h3>
+                    <p>Provides multi-dimensional array support, facilitating rapid mathematical computations and linear algebra operations underneath estimators.</p>
+                </div>
+
+                <!-- Scikit-learn -->
+                <div class="card tech-card">
+                    <div class="tech-logo-wrapper">
+                        <span class="material-icons-round">settings</span>
+                    </div>
+                    <h3>Scikit-learn</h3>
+                    <p>Powers the core predictive analysis, featuring ready-made utilities for train-test split, linear regression estimators, and performance scorers.</p>
+                </div>
+
+                <!-- Matplotlib & Seaborn -->
+                <div class="card tech-card">
+                    <div class="tech-logo-wrapper">
+                        <span class="material-icons-round">bubble_chart</span>
+                    </div>
+                    <h3>Matplotlib & Seaborn</h3>
+                    <p>Leveraged to generate publication-grade visual representations like correlation heatmaps, residual distribution plots, and fitted line charts.</p>
+                </div>
+
+                <!-- Jupyter Notebook -->
+                <div class="card tech-card">
+                    <div class="tech-logo-wrapper">
+                        <span class="material-icons-round">description</span>
+                    </div>
+                    <h3>Jupyter Notebook</h3>
+                    <p>The interactive environment where early prototyping, exploratory analysis, and visualization iterations were cleanly cataloged.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer credit -->
+        <footer style="text-align: center; margin-top: 4rem; padding: 2rem 0; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.9rem;">
+            <p>House Price & Luxury Prediction Project &copy; 2026</p>
+            <p style="margin-top: 0.5rem; color: var(--text-secondary);">Created with ❤️ by <strong>Prince Kumar</strong></p>
+        </footer>
+    </div>
+
+    <!-- Script Resource -->
+    <script src="app.js"></script>
+</body>
+</html>
